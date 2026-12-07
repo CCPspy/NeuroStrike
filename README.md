@@ -3,7 +3,7 @@ NeuroStrike
 
 Mini game to help train mental math!
 
-Video Demo: 
+Video Demo: https://youtu.be/C04Pxw2uDsQ
 Description:
 NeuroStrike is a web-based memory and mental math game designed to test a players focus, tracking ability, and calculation skills under pressure. The project is built using HTML5, CSS3, Vanilla JavaScript, and Google Firebase for backend database and authentication services.
 
