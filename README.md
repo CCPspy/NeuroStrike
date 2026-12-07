@@ -1,37 +1,39 @@
 # NeuroStrike
-NeuroStrike
+#### Video Demo:  https://youtu.be/C04Pxw2uDsQ
+#### Description:
 
-Mini game to help train mental math!
+NeuroStrike is a web-based memory, tracking, and mental math game designed to test a player's focus, visual tracking ability, and calculation speed under pressure. Built with HTML5 Canvas, CSS3, Vanilla JavaScript, and Google Firebase for backend authentication and database services, NeuroStrike is hosted live on GitHub Pages so anyone can play instantly in their browser without installing software or running a local server.
 
-Video Demo: https://youtu.be/C04Pxw2uDsQ
-Description:
-NeuroStrike is a web-based memory and mental math game designed to test a players focus, tracking ability, and calculation skills under pressure. The project is built using HTML5, CSS3, Vanilla JavaScript, and Google Firebase for backend database and authentication services.
+## Inspiration and Concept
 
-The initial idea for this project started when I wanted to experiment with web graphics. My very first test of concept was actually just the number floating background, I wanted to see if I could make an HTML5 Canvas render random numbers floating across the screen that react and light up when your mouse hovers near them. Once I got that working it gave me the idea to turn it into a full playable game where you actually have to track the numbers instead of just looking at them.
+The initial idea for NeuroStrike began as an experiment with web graphics and interactive animations. My very first proof of concept was simply a floating-number background built on an HTML5 Canvas that rendered random numbers drifting across the screen and lighting up whenever the user's cursor hovered near them. Once that visual prototype worked smoothly, it sparked the idea to turn the canvas into a full arcade-style brain-training game where players must actively track specific moving numbers and compute their running sum before time runs out.
 
-Development Process and Architecture
-When I actually started building the logic I looked back at the earlier CS50 problem sets to figure out how to structure it. I built a local version of the game first using Flask and python, using the same setup we learned in the course. This local version was really helpful for testing the basic gameplay loops which was mostly done using Object Oriented Programming in JavaScript for the frontend. I created a PlayNumber class so that every number spawned on the screen has its own velocity, color, size, and value.
+## Development Process and Architecture
 
-But because I wanted my friends to easily play it without downloading a whole python server and running it locally I decided to move it fully online. I ditched the Flask backend and moved the whole database over to Google Firebase because it works really good for web apps and doesn't require a traditional server so I can just host it on GitHub Pages. I set up Firebase Authentication to support both anonymous accounts (so players can play instantly) and Google Sign-In for persistent accounts. The scores and player progress are saved using Cloud Firestore.
+When structuring the project early on, I looked back at previous CS50x problem sets and built a local prototype using Python and Flask (`app.py`), following the same server-side workflow taught in the course. This local version made it straightforward to test the core gameplay loop, timing mechanics, and UI layout. For the frontend engine, I used Object-Oriented Programming in JavaScript—creating a `PlayNumber` class so every number spawned onto the canvas manages its own velocity, coordinates, color, size, and numerical value inside the animation loop.
 
-The most complex part of the game logic was managing the difficulty scaling. For example the Impossible mode has negative numbers, multiple colors to track separately, and numbers that change color when they cross the center of the screen, and it gets really chaotic when there are fake decoy numbers flying around too.
+However, because I wanted friends and other players to try NeuroStrike easily without downloading Python dependencies or spinning up a local Flask server, I migrated the entire application to a serverless web architecture. I moved the files to the root directory for GitHub Pages hosting and replaced the Flask backend with Google Firebase. Firebase Authentication supports both anonymous accounts (allowing players to jump in immediately) and Google Sign-In for persistent profiles, while Cloud Firestore stores player profiles and real-time scores.
 
-One major design decision was how to handle custom profile pictures for user accounts. Instead of using a separate Firebase Cloud Storage bucket which costs more and requires complex setups, I built a feature that uses a invisible HTML canvas. When a user uploads an image, the canvas crops it into a perfect 80x80 square, compresses it, and converts it directly into a Base64 text string. This means the image can just be saved directly as text into the Firestore database which saves alot of space and makes loading the leaderboard extremely fast.
+## Key Features
 
-Features
-Progressive Difficulties: Easy, Medium, Hard, Extreme, and Impossible modes that gradually introduce multiple colors to track, decoys, and negative values.
+* **Progressive Difficulty Modes:** Five structured tiers—Easy, Medium, Hard, Extreme, and Impossible—that gradually scale speed and cognitive load by introducing multiple colors to track separately, fake decoy numbers, negative values, and numbers that change color dynamically as they cross the center of the screen.
+* **Custom Level Editor:** A sandbox mode allowing players to adjust sliders for movement speed, digit count, color rules, and active modifiers to build custom challenges with a dynamically calculated score multiplier.
+* **Global Leaderboards:** Real-time Top 10 score tracking powered by Cloud Firestore, displaying player avatars, display names, and verified high scores.
+* **Profile System:** Support for custom display names with duplicate-name validation and custom profile avatars.
+* **Built-In Calculator Widget:** A toggleable on-screen calculator players can open if the mental arithmetic gets overwhelming, balanced with an automatic 80% score penalty so pure mental math remains rewarded.
 
-Custom Level Editor: A sandbox mode where players can use sliders to adjust the speed, digit count, color rules, and active modifiers to generate a custom score multiplier.
+## Design Decisions and Technical Challenges
 
-Global Leaderboards: Real-time top 10 tracking using Firebase Firestore.
+One major engineering decision involved handling custom profile pictures without incurring extra infrastructure costs. Rather than configuring and paying for a separate Firebase Cloud Storage bucket, I built a client-side processing pipeline using an invisible HTML5 Canvas. When a user uploads an image, the canvas automatically crops it into an 80×80 square, compresses it, and converts it into a Base64 text string stored directly inside Firestore. This keeps database storage compact and makes leaderboard avatars load almost instantaneously.
 
-Profile System: Custom display names (with duplicate name validation) and a built-in image cropper for profile pictures.
+Another significant challenge was balancing complex difficulty rules alongside basic client-side anti-cheat protections. In Impossible mode, tracking simultaneous color-switching rules, negative numbers, and decoys required strict state validation inside the game loop so answers are always mathematically accurate. Additionally, because the game runs entirely in the browser, I worked on hardening score submissions and generating a minified production script (`game.min.js`) to discourage casual tampering with game variables in browser developer tools.
 
-Calculator Widget: A built in calculator that players can toggle if the math gets way to hard, though using it applies an 80% penalty to the final score.
+## Files Overview
 
-Files Overview
-index.html: Contains the structural framework and UI containers of the game like the main menu, answer screen, account settings, and tutorial popups.
-
-style.css: Contains all the styling, layout rules, and the neon aesthetic. It uses flexbox for centering and custom borders to give the UI a glowing, futuristic arcade feel.
-
-game.js: The main brain of the application. It handles the requestAnimationFrame loop, canvas rendering, user input, math validation, and all the backend Firebase API calls for authentication and database read/writes.
+* **`index.html`:** Defines the structural layout and UI containers for the entire application, including the main menu, canvas game viewport, answer submission screen, custom level editor controls, account settings, leaderboard view, and tutorial popups.
+* **`style.css`:** Contains all visual styling, responsive flexbox centering, custom glowing borders, and the futuristic neon arcade aesthetic used across menus and modals.
+* **`game.js`:** The core source code of the application. It runs the `requestAnimationFrame` loop, manages the `PlayNumber` class and HTML5 Canvas rendering, handles user input and math validation, implements the invisible-canvas avatar cropper, and communicates with Firebase Authentication and Cloud Firestore.
+* **`game.min.js`:** The minified production bundle of `game.js` loaded by the live site for faster load times and basic code obfuscation against client-side score tampering.
+* **`app.py`:** The original local Flask server script kept from the early prototyping phase to support running and testing the project locally in a Python environment.
+* **`requirements.txt`:** Lists the Python package dependencies required to run the local Flask prototype (`app.py`).
+* **`.gitignore`:** Specifies temporary, cache, and local environment files excluded from Git version control.
